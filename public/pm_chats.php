@@ -225,7 +225,12 @@ $stmt->close();
 
         // Agora configuration
         const agoraAppId = <?= json_encode(AGORA_APP_ID, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
-        const agoraToken = <?= json_encode(AGORA_TOKEN, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
+        // The Agora token is NOT embedded here any more: it used to be a
+        // single long-lived credential for the whole project, handed to
+        // anyone who could view this page's source. It is now fetched per
+        // call from agora_token.php, which checks that you are a
+        // participant of the chat you are joining.
+        let agoraToken = null;
         
         // Global variables
         let currentRoom = null;
@@ -413,6 +418,15 @@ $stmt->close();
                 codec: 'vp8' 
             });
             
+            // Credentials are issued per call, scoped to this chat and user.
+            const credsResponse = await fetch('agora_token.php?chat_id=' + encodeURIComponent(currentChatId));
+            const creds = await credsResponse.json();
+            if (creds.status !== 'success') {
+                console.error('Could not get video call credentials');
+                return;
+            }
+            agoraToken = creds.token;
+
             // Join channel
             await agoraClient.join(
                 agoraAppId, 

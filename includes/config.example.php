@@ -65,9 +65,20 @@ define('FIREBASE_DATABASE_URL_REGIONAL', getenv('FIREBASE_DATABASE_URL_REGIONAL'
 // ---------------------------------------------------------------------------
 // Agora RTC — powers peer-to-peer video calls
 // ---------------------------------------------------------------------------
-// Both values come from Agora Console > Project Management. Tokens issued there
-// carry an expiry, so refresh AGORA_TOKEN when it lapses. Generating tokens
-// server-side from the App Certificate is on the roadmap — see docs/ROADMAP.md.
+// AGORA_APP_ID comes from Agora Console > Project Management and is meant to
+// reach the client. AGORA_TOKEN is not: it authorises joining a channel.
+//
+// It is no longer printed into the chat pages. Credentials are issued by
+// agora_token.php only to a signed-in employee who is a participant of the
+// chat being joined — see includes/agora.php.
+//
+// AGORA_TOKEN is still one shared, long-lived token, so set AGORA_APP_CERTIFICATE
+// and implement agora_mint_token() to get real per-user tokens. Until then,
+// refresh AGORA_TOKEN from the Console when it expires.
 
 define('AGORA_APP_ID', getenv('AGORA_APP_ID') ?: 'your-agora-app-id');
 define('AGORA_TOKEN',  getenv('AGORA_TOKEN')  ?: 'your-agora-temp-token');
+
+// Enables per-user, per-channel tokens once agora_mint_token() is implemented.
+// Keep it secret: it signs credentials for the whole project.
+define('AGORA_APP_CERTIFICATE', getenv('AGORA_APP_CERTIFICATE') ?: '');
