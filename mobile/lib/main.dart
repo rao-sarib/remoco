@@ -7,7 +7,6 @@ import 'package:remoco_app/screens/login_screen.dart';
 import 'package:remoco_app/screens/splash_screen.dart';
 import 'package:remoco_app/screens/landing_screen.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:remoco_app/screens/tl_assign.dart'; // Make sure this is imported
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

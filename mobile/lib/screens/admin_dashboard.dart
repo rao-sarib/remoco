@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:remoco_app/dashboard_pages/home_page.dart';
 import 'package:remoco_app/dashboard_pages/employee_registration_page.dart';
 import 'package:remoco_app/dashboard_pages/employees_page.dart';
-import 'package:remoco_app/dashboard_pages/tasks_page.dart';
-import 'package:remoco_app/dashboard_pages/reports_analytics_page.dart';
-import 'package:remoco_app/dashboard_pages/set_alerts_page.dart';
 
 class AdminDashboard extends StatefulWidget {
   final String companyId;

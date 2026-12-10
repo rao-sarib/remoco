@@ -1,0 +1,114 @@
+name: CI
+
+# Nothing ran on a push before, so a syntax error or a broken test reached the
+# default branch unnoticed. Both halves of the project are checked here: the
+# PHP web app and API, and the Flutter mobile client.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP (lint + phpunit)
+    runs-on: ubuntu-latest
+
+    # The suite itself runs against SQLite in memory, but a MySQL service is
+    # provided so the schema can be applied for real: a CREATE TABLE that
+    # MySQL rejects is exactly the kind of thing four hand-written copies of
+    # the schema used to hide.
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: remoco_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo, pdo_mysql, pdo_sqlite, fileinfo
+          coverage: none
+
+      - name: Lint every PHP file
+        run: |
+          status=0
+          while IFS= read -r file; do
+            php -l "$file" > /dev/null || status=1
+          done < <(find includes public database -name '*.php' -print)
+          exit $status
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit
+
+      - name: Apply the schema to a real MySQL
+        env:
+          REMOCO_DB_HOST: 127.0.0.1
+          REMOCO_DB_USER: root
+          REMOCO_DB_PASSWORD: ci-root-password
+          REMOCO_DB_NAME: remoco_db
+        run: |
+          cp includes/config.example.php includes/config.php
+          php database/install.php
+          # Running it twice proves it is safe to re-run, which is the whole
+          # claim made for CREATE TABLE IF NOT EXISTS.
+          php database/install.php
+
+      - name: Confirm the installer keeps its CLI-only guard
+        # install.php creates a database. It must never be reachable over
+        # HTTP, which is how api/initialize.php used to be.
+        run: grep -q "PHP_SAPI !== 'cli'" database/install.php
+
+  flutter:
+    name: Flutter (analyze + test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.4'
+          channel: stable
+          cache: true
+
+      - name: Provide a placeholder Firebase config
+        # lib/firebase_options.dart is git-ignored because it carries real
+        # project keys, but main.dart imports it, so nothing compiles without
+        # one. The committed example has the same shape.
+        run: cp lib/firebase_options.dart.example lib/firebase_options.dart
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        # The project carries 71 pre-existing style infos (mostly avoid_print).
+        # Errors and warnings fail the build; infos are reported and do not,
+        # so this gate is meaningful today rather than permanently red.
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test
