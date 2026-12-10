@@ -20,6 +20,9 @@
 
 require_once __DIR__ . '/session_bootstrap.php';
 require_once __DIR__ . '/config.php';
+// The access checks live next door so the decision can be tested
+// separately from the refusal — see includes/auth_guards.php.
+require_once __DIR__ . '/auth_guards.php';
 
 /**
  * The shared database connection, opened once per request.
@@ -83,60 +86,5 @@ function db_optional(): ?PDO
     } catch (PDOException $e) {
         error_log('[remoco] database unavailable: ' . $e->getMessage());
         return null;
-    }
-}
-
-/**
- * Refuse the request with the generic message the pages have always used.
- *
- * The 403 is new: die() alone answered 200, so a denied page looked like a
- * successful one to anything reading the status rather than the body. The
- * visible text is unchanged.
- */
-function deny_access(): void
-{
-    http_response_code(403);
-    die('Access denied');
-}
-
-/** True when someone is signed in as an employee. */
-function is_employee_session(): bool
-{
-    return ($_SESSION['user_type'] ?? '') === 'employee'
-        && isset($_SESSION['employee_id']);
-}
-
-/**
- * Require a signed-in employee, optionally in one of the given designations.
- *
- * require_role() with no arguments means "any signed-in employee".
- * require_role('Team Lead') means that designation only.
- * require_role('Team Lead', 'Project Manager') means either.
- *
- * Both halves are always checked — a signed-in session and a matching
- * designation — because some of the replaced guards tested only one.
- */
-function require_role(string ...$designations): void
-{
-    if (!is_employee_session()) {
-        deny_access();
-    }
-    if ($designations !== []
-        && !in_array($_SESSION['designation'] ?? '', $designations, true)) {
-        deny_access();
-    }
-}
-
-/** Require any signed-in employee, whatever their designation. */
-function require_login(): void
-{
-    require_role();
-}
-
-/** Require a signed-in company (admin) session rather than an employee one. */
-function require_company_session(): void
-{
-    if (($_SESSION['user_type'] ?? '') !== 'company') {
-        deny_access();
     }
 }
