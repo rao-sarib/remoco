@@ -596,14 +596,25 @@ Highest value first:
 
 ## Author
 
-**Sarib**
+**Mohammad Sarib Ali**
 
 - GitHub: [github.com/rao-sarib](https://github.com/rao-sarib)
 - LinkedIn: [linkedin.com/in/rao-sarib](https://www.linkedin.com/in/rao-sarib/)
 - Email: [saribrao7@gmail.com](mailto:saribrao7@gmail.com)
 
-Designed, built, and documented solo — data model, authorization, UI, and third-party
-integrations.
+Designed, built, and documented solo. Every part of it is my own work:
+
+- **Data model** — the multi-tenant schema: companies, employees, tasks, checkpoints,
+  chats, and shared files.
+- **Authorization** — the four-role boundary (company admin, project manager, team lead,
+  team member), enforced per page and per endpoint.
+- **Web application** — the server-rendered PHP 8 pages in [public/](public/), with no
+  framework.
+- **REST API** — the token-authenticated endpoints in [public/api/](public/api/) that the
+  mobile client runs on.
+- **Mobile client** — the Flutter application in [mobile/](mobile/).
+- **Third-party integration** — Firebase Realtime Database for chat and Agora for video
+  calls.
 
 ---
 
