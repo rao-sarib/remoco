@@ -96,7 +96,10 @@ function upload_validation_error(array $file): ?string
         return 'File upload failed.';
     }
     $finfo = new finfo(FILEINFO_MIME_TYPE);
-    $detected = $finfo->file($tmp);
+    // Silenced because the false return is handled on the next line: an
+    // unreadable or malformed path should be refused, not warned about into
+    // whatever the response happens to be.
+    $detected = @$finfo->file($tmp);
     if ($detected === false || !in_array($detected, UPLOAD_ALLOWED_TYPES[$ext], true)) {
         return 'File contents do not match its extension.';
     }

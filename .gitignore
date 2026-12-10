@@ -93,3 +93,9 @@ AgoraRTC_N-4.19.0.js
 # API runtime uploads (mirror of public/uploads policy)
 public/api/uploads/*
 !public/api/uploads/.gitkeep
+
+# ---------------------------------------------------------------------------
+# PHPUnit artefacts
+# ---------------------------------------------------------------------------
+.phpunit.cache/
+.phpunit.result.cache

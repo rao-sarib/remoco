@@ -30,6 +30,10 @@ if ($_remoco_cfg === null) {
     exit;
 }
 require_once $_remoco_cfg;
+// The token layer and the chat lookup live outside this file so they can
+// be tested without a live request — see includes/api_tokens.php.
+require_once __DIR__ . '/../../includes/api_tokens.php';
+require_once __DIR__ . '/../../includes/chats.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -42,29 +46,6 @@ header('Content-Type: application/json; charset=utf-8');
  * A misconfigured deployment must fail loudly here rather than quietly accept
  * forged tokens, so this runs once, before any endpoint can.
  */
-define('API_TOKEN_SECRET_MIN_LENGTH', 32);
-define('API_TOKEN_SECRET_PLACEHOLDER', 'replace-me-with-a-64-char-random-hex-string');
-
-/**
- * Why the configured secret is unusable, or null when it is fine.
- *
- * Kept separate from the exit path so the tests can assert on the reason
- * without needing a live request.
- */
-function api_token_secret_problem(?string $secret): ?string
-{
-    if ($secret === null || trim($secret) === '') {
-        return 'API_TOKEN_SECRET is not set.';
-    }
-    if ($secret === API_TOKEN_SECRET_PLACEHOLDER) {
-        return 'API_TOKEN_SECRET is still the template placeholder.';
-    }
-    if (strlen($secret) < API_TOKEN_SECRET_MIN_LENGTH) {
-        return 'API_TOKEN_SECRET is shorter than ' . API_TOKEN_SECRET_MIN_LENGTH . ' characters.';
-    }
-    return null;
-}
-
 $_remoco_secret_problem = api_token_secret_problem(
     defined('API_TOKEN_SECRET') ? API_TOKEN_SECRET : null
 );
@@ -127,52 +108,6 @@ try {
 }
 
 /* -------------------------------------------------------------- token layer */
-
-/** base64url without padding. */
-function b64url_encode(string $bin): string
-{
-    return rtrim(strtr(base64_encode($bin), '+/', '-_'), '=');
-}
-function b64url_decode(string $txt): string
-{
-    return base64_decode(strtr($txt, '-_', '+/'));
-}
-
-/**
- * Mint a signed token for a set of claims. Adds iat/exp automatically.
- *
- * @param array $claims e.g. ['sub' => 42, 'type' => 'employee',
- *                            'company_id' => 'ABC123', 'designation' => 'Team Lead']
- */
-function issue_token(array $claims): string
-{
-    $now = time();
-    $payload = $claims + ['iat' => $now, 'exp' => $now + API_TOKEN_TTL];
-    $body = b64url_encode(json_encode($payload, JSON_UNESCAPED_SLASHES));
-    $sig  = b64url_encode(hash_hmac('sha256', $body, API_TOKEN_SECRET, true));
-    return $body . '.' . $sig;
-}
-
-/**
- * Verify a token's signature and expiry. Returns the claims, or null if invalid.
- */
-function verify_token(string $token): ?array
-{
-    $parts = explode('.', $token);
-    if (count($parts) !== 2) {
-        return null;
-    }
-    [$body, $sig] = $parts;
-    $expected = b64url_encode(hash_hmac('sha256', $body, API_TOKEN_SECRET, true));
-    if (!hash_equals($expected, $sig)) {
-        return null;
-    }
-    $claims = json_decode(b64url_decode($body), true);
-    if (!is_array($claims) || !isset($claims['exp']) || time() >= (int) $claims['exp']) {
-        return null;
-    }
-    return $claims;
-}
 
 /**
  * Read the bearer token from the Authorization header.
