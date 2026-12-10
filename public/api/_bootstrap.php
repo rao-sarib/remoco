@@ -33,6 +33,50 @@ require_once $_remoco_cfg;
 
 header('Content-Type: application/json; charset=utf-8');
 
+/*
+ * Refuse to serve with an unusable token secret.
+ *
+ * API_TOKEN_SECRET signs every bearer token. Left at the template placeholder
+ * it is public knowledge, so anyone could mint a valid token for any account
+ * and the whole API would be wide open. Too short and it is brute-forceable.
+ * A misconfigured deployment must fail loudly here rather than quietly accept
+ * forged tokens, so this runs once, before any endpoint can.
+ */
+define('API_TOKEN_SECRET_MIN_LENGTH', 32);
+define('API_TOKEN_SECRET_PLACEHOLDER', 'replace-me-with-a-64-char-random-hex-string');
+
+/**
+ * Why the configured secret is unusable, or null when it is fine.
+ *
+ * Kept separate from the exit path so the tests can assert on the reason
+ * without needing a live request.
+ */
+function api_token_secret_problem(?string $secret): ?string
+{
+    if ($secret === null || trim($secret) === '') {
+        return 'API_TOKEN_SECRET is not set.';
+    }
+    if ($secret === API_TOKEN_SECRET_PLACEHOLDER) {
+        return 'API_TOKEN_SECRET is still the template placeholder.';
+    }
+    if (strlen($secret) < API_TOKEN_SECRET_MIN_LENGTH) {
+        return 'API_TOKEN_SECRET is shorter than ' . API_TOKEN_SECRET_MIN_LENGTH . ' characters.';
+    }
+    return null;
+}
+
+$_remoco_secret_problem = api_token_secret_problem(
+    defined('API_TOKEN_SECRET') ? API_TOKEN_SECRET : null
+);
+if ($_remoco_secret_problem !== null) {
+    // Logged in full for the operator; the client is told nothing specific.
+    error_log('[remoco-api] refusing to start: ' . $_remoco_secret_problem
+        . ' Generate one with: php -r "echo bin2hex(random_bytes(32));"');
+    http_response_code(503);
+    echo json_encode(['status' => 'error', 'message' => 'Service not configured.']);
+    exit;
+}
+
 // CORS: never '*'. Echo a single configured origin only when it matches.
 if (defined('API_ALLOWED_ORIGIN') && API_ALLOWED_ORIGIN !== '') {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';

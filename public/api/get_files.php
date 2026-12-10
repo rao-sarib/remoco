@@ -15,10 +15,22 @@ if (!$chat_id) {
 try {
     require_chat_participant($pdo, $chat_id, $employee_id);
 
-    $stmt = $pdo->prepare("SELECT file_name, file_path, uploaded_by
+    // file_path is the on-disk name and is deliberately not returned:
+    // clients fetch through download.php, which re-checks membership.
+    $stmt = $pdo->prepare("SELECT file_id, file_name, uploaded_by
                            FROM shared_files WHERE chat_id = ?");
     $stmt->execute([$chat_id]);
-    $files = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $files = [];
+    foreach ($rows as $row) {
+        $files[] = [
+            'id'          => (int) $row['file_id'],
+            'file_name'   => $row['file_name'],
+            'uploaded_by' => (int) $row['uploaded_by'],
+            'path'        => 'download.php?file_id=' . (int) $row['file_id'],
+        ];
+    }
 } catch (PDOException $e) {
     api_error('Could not load files.', 500, $e);
 }

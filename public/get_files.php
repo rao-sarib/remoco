@@ -25,7 +25,9 @@ if (isset($_GET['chat_id'])) {
         $files[] = [
             'id' => $row['file_id'],
             'name' => $row['file_name'],
-            'path' => $row['file_path'],
+            // A link through download.php, which re-checks membership.
+            // The stored name is never exposed.
+            'path' => 'download.php?file_id=' . (int) $row['file_id'],
             'uploader' => $row['employee_name'],
             'time' => date('M d, Y h:i A', strtotime($row['upload_time']))
         ];
