@@ -1,15 +1,11 @@
 <?php
 // ================= DATABASE CONNECTION ================= //
-require_once __DIR__ . '/../includes/session_bootstrap.php';
-if (!isset($_SESSION['employee_id'])) {
-    die("Access denied");
-}
+require_once __DIR__ . '/../includes/bootstrap.php';
+require_login();
 
-require_once __DIR__ . '/../includes/config.php';
 
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = db();
     
     // Get PM's task statistics
     $pm_id = $_SESSION['employee_id'];

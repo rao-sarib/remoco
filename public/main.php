@@ -1,8 +1,7 @@
 <?php
 // ================= DATABASE SETUP ================= //
-require_once __DIR__ . '/../includes/session_bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
-require_once __DIR__ . '/../includes/config.php';
 
 try {
     // Connect and create DB/tables if they don't exist

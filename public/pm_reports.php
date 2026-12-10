@@ -3,18 +3,13 @@
  * Reporting for the Project Manager role: the tasks this manager created.
  * Loaded as an AJAX fragment by pm_dashboard.php, so no <html>/<body> wrapper.
  */
-require_once __DIR__ . '/../includes/session_bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'employee'
-    || $_SESSION['designation'] !== 'Project Manager' || !isset($_SESSION['employee_id'])) {
-    die("Access denied");
-}
+require_role('Project Manager');
 
-require_once __DIR__ . '/../includes/config.php';
 
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = db();
 } catch (PDOException $e) {
     error_log("PM reports: database error: " . $e->getMessage());
     echo '<div class="rpt-error">Reports are unavailable right now. Please try again later.</div>';
