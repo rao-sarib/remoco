@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:remoco_app/pm_dashboard_pages/pm_home.dart';
-import 'package:remoco_app/pm_dashboard_pages/pm_home.dart';
 import 'package:remoco_app/pm_dashboard_pages/pm_chats.dart';
 import 'package:remoco_app/pm_dashboard_pages/pm_create_tasks.dart';
-import 'package:remoco_app/pm_dashboard_pages/pm_tasks.dart';
-import 'package:remoco_app/pm_dashboard_pages/pm_reports_analytics_page.dart';
 
 class PmDashboard extends StatefulWidget {
   final String employeeId;

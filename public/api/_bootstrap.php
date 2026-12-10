@@ -30,8 +30,33 @@ if ($_remoco_cfg === null) {
     exit;
 }
 require_once $_remoco_cfg;
+// The token layer and the chat lookup live outside this file so they can
+// be tested without a live request — see includes/api_tokens.php.
+require_once __DIR__ . '/../../includes/api_tokens.php';
+require_once __DIR__ . '/../../includes/chats.php';
 
 header('Content-Type: application/json; charset=utf-8');
+
+/*
+ * Refuse to serve with an unusable token secret.
+ *
+ * API_TOKEN_SECRET signs every bearer token. Left at the template placeholder
+ * it is public knowledge, so anyone could mint a valid token for any account
+ * and the whole API would be wide open. Too short and it is brute-forceable.
+ * A misconfigured deployment must fail loudly here rather than quietly accept
+ * forged tokens, so this runs once, before any endpoint can.
+ */
+$_remoco_secret_problem = api_token_secret_problem(
+    defined('API_TOKEN_SECRET') ? API_TOKEN_SECRET : null
+);
+if ($_remoco_secret_problem !== null) {
+    // Logged in full for the operator; the client is told nothing specific.
+    error_log('[remoco-api] refusing to start: ' . $_remoco_secret_problem
+        . ' Generate one with: php -r "echo bin2hex(random_bytes(32));"');
+    http_response_code(503);
+    echo json_encode(['status' => 'error', 'message' => 'Service not configured.']);
+    exit;
+}
 
 // CORS: never '*'. Echo a single configured origin only when it matches.
 if (defined('API_ALLOWED_ORIGIN') && API_ALLOWED_ORIGIN !== '') {
@@ -83,52 +108,6 @@ try {
 }
 
 /* -------------------------------------------------------------- token layer */
-
-/** base64url without padding. */
-function b64url_encode(string $bin): string
-{
-    return rtrim(strtr(base64_encode($bin), '+/', '-_'), '=');
-}
-function b64url_decode(string $txt): string
-{
-    return base64_decode(strtr($txt, '-_', '+/'));
-}
-
-/**
- * Mint a signed token for a set of claims. Adds iat/exp automatically.
- *
- * @param array $claims e.g. ['sub' => 42, 'type' => 'employee',
- *                            'company_id' => 'ABC123', 'designation' => 'Team Lead']
- */
-function issue_token(array $claims): string
-{
-    $now = time();
-    $payload = $claims + ['iat' => $now, 'exp' => $now + API_TOKEN_TTL];
-    $body = b64url_encode(json_encode($payload, JSON_UNESCAPED_SLASHES));
-    $sig  = b64url_encode(hash_hmac('sha256', $body, API_TOKEN_SECRET, true));
-    return $body . '.' . $sig;
-}
-
-/**
- * Verify a token's signature and expiry. Returns the claims, or null if invalid.
- */
-function verify_token(string $token): ?array
-{
-    $parts = explode('.', $token);
-    if (count($parts) !== 2) {
-        return null;
-    }
-    [$body, $sig] = $parts;
-    $expected = b64url_encode(hash_hmac('sha256', $body, API_TOKEN_SECRET, true));
-    if (!hash_equals($expected, $sig)) {
-        return null;
-    }
-    $claims = json_decode(b64url_decode($body), true);
-    if (!is_array($claims) || !isset($claims['exp']) || time() >= (int) $claims['exp']) {
-        return null;
-    }
-    return $claims;
-}
 
 /**
  * Read the bearer token from the Authorization header.

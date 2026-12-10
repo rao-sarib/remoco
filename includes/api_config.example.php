@@ -31,6 +31,11 @@ $dbname   = getenv('REMOCO_DB_NAME') ?: 'remoco_db';
 // Signs the bearer tokens the login endpoints issue. MUST be a long random
 // string and MUST stay secret — anyone holding it can mint valid tokens for any
 // account. Generate one with:  php -r "echo bin2hex(random_bytes(32));"
+//
+// The API refuses to start (503) while this is empty, still the placeholder
+// below, or shorter than 32 characters — see api_token_secret_problem() in
+// public/api/_bootstrap.php. A deployment that forgets this fails loudly
+// instead of accepting tokens anyone could have forged.
 define('API_TOKEN_SECRET', getenv('API_TOKEN_SECRET') ?: 'replace-me-with-a-64-char-random-hex-string');
 
 // How long an issued token stays valid, in seconds (default 7 days).
