@@ -6,15 +6,9 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 $pdo = db();
 
 // Create checkpoints table if not exists
-$createCheckpointsTableSQL = "CREATE TABLE IF NOT EXISTS checkpoints (
-    checkpoint_id INT AUTO_INCREMENT PRIMARY KEY,
-    task_id INT NOT NULL,
-    checkpoint VARCHAR(255) NOT NULL,
-    status VARCHAR(50) DEFAULT 'Pending',
-    FOREIGN KEY (task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
-) ENGINE=InnoDB";
-$pdo->exec($createCheckpointsTableSQL);
-
+// The checkpoints table is created by database/install.php from
+// database/schema.sql, the single source of truth. This page used to
+// carry its own copy of the CREATE TABLE and run it on every request.
 // Check if user is logged in and is a Team Lead
 if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'employee' || $_SESSION['designation'] !== 'Team Lead') {
     header('Location: login.php');
