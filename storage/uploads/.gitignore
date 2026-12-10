@@ -1,0 +1,4 @@
+# Uploaded files live here, outside the web root, and are served only through
+# download.php after a chat-membership check. Nothing in here is committed.
+*
+!.gitignore
