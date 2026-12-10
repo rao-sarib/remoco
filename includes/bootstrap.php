@@ -60,6 +60,33 @@ function db(): PDO
 }
 
 /**
+ * The shared connection, or null when the database is unreachable.
+ *
+ * For pages that must still render without it — the public landing page says
+ * so in the console rather than showing a 503. Everything else should use
+ * db(), which fails loudly.
+ */
+function db_optional(): ?PDO
+{
+    global $host, $username, $password, $dbname;
+    try {
+        return new PDO(
+            "mysql:host={$host};dbname={$dbname};charset=utf8mb4",
+            $username,
+            $password,
+            [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+            ]
+        );
+    } catch (PDOException $e) {
+        error_log('[remoco] database unavailable: ' . $e->getMessage());
+        return null;
+    }
+}
+
+/**
  * Refuse the request with the generic message the pages have always used.
  *
  * The 403 is new: die() alone answered 200, so a denied page looked like a

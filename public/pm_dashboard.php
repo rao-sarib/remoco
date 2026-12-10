@@ -74,28 +74,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Create tasks table if not exists
-$createTableSQL = "CREATE TABLE IF NOT EXISTS tasks (
-    task_id INT AUTO_INCREMENT PRIMARY KEY,
-    title VARCHAR(255) NOT NULL,
-    task_description TEXT,
-    due_date DATE,
-    task_priority ENUM('High', 'Medium', 'Low') NOT NULL,
-    team_lead_id INT,  
-    task_status ENUM('Not Started', 'In Progress', 'Completed') DEFAULT 'Not Started',
-    assigned_by INT,
-    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    completion_date DATE,
-    tm1 INT NULL, 
-    tm2 INT NULL,  
-    tm3 INT NULL,  
-    FOREIGN KEY (team_lead_id) REFERENCES employees(employee_id) ON DELETE SET NULL,
-    FOREIGN KEY (assigned_by) REFERENCES employees(employee_id) ON DELETE SET NULL,
-    FOREIGN KEY (tm1) REFERENCES employees(employee_id) ON DELETE SET NULL,
-    FOREIGN KEY (tm2) REFERENCES employees(employee_id) ON DELETE SET NULL,
-    FOREIGN KEY (tm3) REFERENCES employees(employee_id) ON DELETE SET NULL
-) ENGINE=InnoDB";
-$pdo->exec($createTableSQL);
-
+// The tasks table is created by database/install.php from
+// database/schema.sql, the single source of truth. This page used to
+// carry its own copy of the CREATE TABLE and run it on every request.
 // Process task creation form if submitted
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['page']) && $_GET['page'] === 'pm_createtasks') {
     csrf_require_page();
