@@ -8,13 +8,10 @@
  *
  * Loaded as an AJAX fragment by admin_dashboard.php, so no <html>/<body> wrapper.
  */
-require_once __DIR__ . '/../includes/session_bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'company') {
-    die("Access denied");
-}
+require_company_session();
 
-require_once __DIR__ . '/../includes/config.php';
 // Supplies the .pg-link styling and the delegated click handler that reloads a
 // panel in place, reused here for the horizon selector.
 require_once __DIR__ . '/../includes/pagination.php';
@@ -22,8 +19,7 @@ require_once __DIR__ . '/../includes/pagination.php';
 $company_id = $_SESSION['company_id'];
 
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = db();
 } catch (PDOException $e) {
     error_log("Alerts: database error: " . $e->getMessage());
     echo '<div class="alr-error">Alerts are unavailable right now. Please try again later.</div>';

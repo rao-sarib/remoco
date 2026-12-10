@@ -1,11 +1,9 @@
 <?php
-require_once __DIR__ . '/../includes/session_bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
-require_once __DIR__ . '/../includes/config.php';
 
 // Create connection
-$pdo = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$pdo = db();
 
 // Check if user is logged in and is a Team Member
 if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'employee' || $_SESSION['designation'] !== 'Team Member') {

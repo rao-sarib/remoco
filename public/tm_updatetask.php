@@ -1,16 +1,12 @@
 <?php
-require_once __DIR__ . '/../includes/session_bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 // Check if user is logged in as a Team Member
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'employee' || $_SESSION['designation'] !== 'Team Member') {
-    die("Access denied");
-}
+require_role('Team Member');
 
-require_once __DIR__ . '/../includes/config.php';
 
 // Create connection
-$pdo = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$pdo = db();
 
 // Get task ID from URL
 $task_id = isset($_GET['task_id']) ? intval($_GET['task_id']) : 0;

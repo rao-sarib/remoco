@@ -6,19 +6,15 @@
  * <html>/<body> wrapper. Read-only: every figure is derived from the existing
  * schema, and the whole page is scoped to the signed-in company.
  */
-require_once __DIR__ . '/../includes/session_bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
-if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'company') {
-    die("Access denied");
-}
+require_company_session();
 
-require_once __DIR__ . '/../includes/config.php';
 
 $company_id = $_SESSION['company_id'];
 
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = db();
 } catch (PDOException $e) {
     error_log("Reports: database error: " . $e->getMessage());
     echo '<div class="rpt-error">Reports are unavailable right now. Please try again later.</div>';
