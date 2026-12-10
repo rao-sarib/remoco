@@ -1,0 +1,63 @@
+{
+  "//": [
+    "REMOCO — Realtime Database security rules.",
+    "",
+    "NOT DEPLOYED. Review, then publish with:",
+    "    firebase deploy --only database",
+    "",
+    "Chat messages live at chats/<roomId>/messages. With the default rules a",
+    "project starts open, so anyone holding the Firebase config — which ships",
+    "inside the Flutter app and is printed into the web chat pages — could",
+    "read or write every message in every room. These rules close that.",
+    "",
+    "The Realtime Database cannot see the MySQL chats table, so it cannot",
+    "check participation the way require_chat_participant() does. It can only",
+    "check the signed-in Firebase user, so membership is mirrored into",
+    "chats/<roomId>/members/<uid>. Whatever creates a chat room must write",
+    "that list, otherwise nobody can read the room.",
+    "",
+    "PREREQUISITE: the apps currently use the database without signing in to",
+    "Firebase Auth. auth is null for them, so deploying these rules as they",
+    "stand will stop messages loading until each client signs in — custom",
+    "tokens minted from the employee id are the natural fit. Do that first.",
+    "",
+    "See docs/ROADMAP.md."
+  ],
+
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "chats": {
+      "$roomId": {
+        "members": {
+          ".read": "auth != null && data.child(auth.uid).exists()",
+          "$uid": {
+            ".write": false
+          }
+        },
+
+        "messages": {
+          ".read": "auth != null && root.child('chats').child($roomId).child('members').child(auth.uid).exists()",
+
+          "$messageId": {
+            ".write": "auth != null && root.child('chats').child($roomId).child('members').child(auth.uid).exists() && !data.exists()",
+
+            ".validate": "newData.hasChildren(['text', 'senderId', 'timestamp']) && newData.child('senderId').val() === auth.uid",
+
+            "text":      { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 5000" },
+            "senderId":  { ".validate": "newData.isString()" },
+            "senderName":{ ".validate": "newData.isString() && newData.val().length <= 120" },
+            "timestamp": { ".validate": "newData.isNumber()" },
+            "$other":    { ".validate": false }
+          }
+        },
+
+        "$other": {
+          ".read": false,
+          ".write": false
+        }
+      }
+    }
+  }
+}
