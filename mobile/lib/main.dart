@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; // Add this import
+import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:remoco_app/screens/company_register_screen.dart';
@@ -34,9 +34,7 @@ class MyApp extends StatelessWidget {
         '/landing': (context) => const LandingScreen(),
         '/login': (context) => const LoginScreen(),
         '/company_register': (context) => const CompanyRegisterScreen(),
-        //'/tl_assign': (context) => TlAssignPage(taskId: taskId),
 
-        // Add '/login' route when you create the login screen
       },
       theme: ThemeData(
         primaryColor: const Color(0xFF2563EB),

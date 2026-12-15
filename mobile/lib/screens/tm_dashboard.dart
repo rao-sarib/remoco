@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:remoco_app/shared_pages/tasks_page.dart';
+import 'package:remoco_app/shared_pages/reports_page.dart';
 import 'package:remoco_app/tm_dashboard_pages/tm_assigned_tasks.dart';
 import 'package:remoco_app/tm_dashboard_pages/tm_chats.dart';
 
@@ -29,7 +31,10 @@ class _TmDashboardState extends State<TmDashboard> {
   Widget getPage() {
     switch (currentPage) {
       case 'home':
-        return Center(child: Text("HOME page placeholder"));
+        return TmAssignedTasksPage(
+          employeeId: int.parse(widget.employeeId),
+          companyId: widget.companyId,
+        );
       case 'chats':
         return TmChatsPage(
           userId: int.tryParse(widget.employeeId) ?? -1,
@@ -41,9 +46,9 @@ class _TmDashboardState extends State<TmDashboard> {
           companyId: widget.companyId,
         );
       case 'tasks':
-        return Center(child: Text("TASKS page placeholder"));
+        return const TasksPage();
       case 'reports_analytics':
-        return Center(child: Text("REPORTS & ANALYTICS page placeholder"));
+        return const ReportsPage();
       default:
         return Center(child: Text('Page not found'));
     }

@@ -26,6 +26,13 @@ android {
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 23
+
+        // Agora ships prebuilt native libraries for every ABI (~30 MB each), which
+        // pushed the APK past 450 MB. 32-bit x86 and armeabi-v7a are legacy, so the
+        // build targets the two 64-bit ABIs that matter: emulators and modern devices.
+        ndk {
+            abiFilters += listOf("x86_64", "arm64-v8a")
+        }
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

@@ -485,6 +485,7 @@ class _LoginScreenState extends State<LoginScreen> {
           _successMessage = 'Company login successful!';
         });
 
+        if (!mounted) return;
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
@@ -605,6 +606,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
 
 
+        if (!mounted) return;
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => dashboardPage),
