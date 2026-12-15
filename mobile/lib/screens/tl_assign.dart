@@ -99,6 +99,7 @@ class _TlAssignPageState extends State<TlAssignPage> {
       );
 
       final data = json.decode(res.body);
+      if (!mounted) return;
       if (res.statusCode == 200 && data['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Task assigned successfully')),
@@ -110,6 +111,7 @@ class _TlAssignPageState extends State<TlAssignPage> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.toString())),
       );

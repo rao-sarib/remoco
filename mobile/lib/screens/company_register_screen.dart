@@ -44,6 +44,7 @@ class _CompanyRegisterScreenState extends State<CompanyRegisterScreen> {
       "confirm_password": _confirmPasswordController.text,
     });
 
+    if (!mounted) return;
     setState(() => _loading = false);
 
     if (response["status"] == "success") {

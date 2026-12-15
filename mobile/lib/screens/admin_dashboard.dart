@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:remoco_app/shared_pages/tasks_page.dart';
+import 'package:remoco_app/shared_pages/reports_page.dart';
+import 'package:remoco_app/shared_pages/alerts_page.dart';
 import 'package:remoco_app/dashboard_pages/home_page.dart';
 import 'package:remoco_app/dashboard_pages/employee_registration_page.dart';
 import 'package:remoco_app/dashboard_pages/employees_page.dart';
@@ -29,12 +32,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
         return EmployeeRegistrationPage(companyId: widget.companyId);
       case 'employees':
         return EmployeesPage(companyId: widget.companyId);
-      // case 'tasks':
-      //   return TasksPage(companyId: widget.companyId);
-      // case 'reports_analytics':
-      //   return ReportsAnalyticsPage(companyId: widget.companyId);
-      // case 'set_alerts':
-      //   return SetAlertsPage(companyId: widget.companyId);
+      case 'tasks':
+        return const TasksPage();
+      case 'reports_analytics':
+        return const ReportsPage();
+      case 'set_alerts':
+        return const AlertsPage();
       default:
         return Center(child: Text('Page not found'));
     }

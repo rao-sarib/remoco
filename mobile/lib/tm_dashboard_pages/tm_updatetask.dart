@@ -54,6 +54,7 @@ class _TmUpdateTaskState extends State<TmUpdateTask> {
       }),
     );
     if (response.statusCode == 200) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Checkpoints updated successfully!')));
       fetchTaskDetails();

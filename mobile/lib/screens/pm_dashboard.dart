@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:remoco_app/shared_pages/tasks_page.dart';
+import 'package:remoco_app/shared_pages/reports_page.dart';
 import 'package:remoco_app/pm_dashboard_pages/pm_home.dart';
 import 'package:remoco_app/pm_dashboard_pages/pm_chats.dart';
 import 'package:remoco_app/pm_dashboard_pages/pm_create_tasks.dart';
@@ -45,9 +47,9 @@ class _PmDashboardState extends State<PmDashboard> {
           companyId: widget.companyId,
         );
       case 'tasks':
-        return Center(child: Text("TASKS page placeholder"));
+        return const TasksPage();
       case 'reports_analytics':
-        return Center(child: Text("REPORTS & ANALYTICS page placeholder"));
+        return const ReportsPage();
       default:
         return Center(child: Text('Page not found'));
     }
