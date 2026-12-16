@@ -29,7 +29,7 @@ class _PmHomePageState extends State<PmHomePage> {
   }
 
   Future<void> fetchStats() async {
-    final url = Uri.parse('http://$apiHost/remoco_app/api/pm_dashboard_stats.php');
+    final url = Uri.parse('$apiRoot/pm_dashboard_stats.php');
 
     try {
       final response = await http.post(

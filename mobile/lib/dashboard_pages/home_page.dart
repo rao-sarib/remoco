@@ -28,7 +28,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> fetchDashboardStats() async {
     try {
       final response = await http.post(
-        Uri.parse('http://$apiHost/remoco_app/api/get_dashboard_stats.php'),
+        Uri.parse('$apiRoot/get_dashboard_stats.php'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({'company_id': widget.companyId}), // USE THE companyId FROM WIDGET
       );

@@ -23,7 +23,7 @@ class _TlAssignedTasksState extends State<TlAssignedTasks> {
   List<Map<String, dynamic>> _tasks = [];
   bool _isLoading = true;
 
-  String apiBaseUrl = "http://$apiHost/remoco_app/api";
+  String apiBaseUrl = apiRoot;
 
   @override
   void initState() {

@@ -27,7 +27,7 @@ class _TmUpdateTaskState extends State<TmUpdateTask> {
 
   Future<void> fetchTaskDetails() async {
     final response = await http.get(Uri.parse(
-        "http://$apiHost/remoco_app/api/get_tm_task_details.php?task_id=${widget.taskId}"));
+        "$apiRoot/get_tm_task_details.php?task_id=${widget.taskId}"));
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
       setState(() {
@@ -46,7 +46,7 @@ class _TmUpdateTaskState extends State<TmUpdateTask> {
 
   Future<void> updateCheckpoints() async {
     final response = await http.post(
-      Uri.parse("http://$apiHost/remoco_app/api/update_tm_task_checkpoints.php"),
+      Uri.parse("$apiRoot/update_tm_task_checkpoints.php"),
       headers: {'Content-Type': 'application/json'},
       body: json.encode({
         'task_id': widget.taskId,

@@ -32,7 +32,7 @@ class _TmAssignedTasksPageState extends State<TmAssignedTasksPage> {
   Future<void> fetchTasks() async {
     try {
       final response = await http.get(Uri.parse(
-          'http://$apiHost/remoco_app/api/get_tm_assigned_tasks.php?employee_id=${widget.employeeId}&company_id=${widget.companyId}'));
+          '$apiRoot/get_tm_assigned_tasks.php?employee_id=${widget.employeeId}&company_id=${widget.companyId}'));
       final data = json.decode(response.body);
       print('Raw response: ${response.body}');
 

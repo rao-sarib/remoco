@@ -39,7 +39,7 @@ class _AlertsPageState extends State<AlertsPage> {
     try {
       final res = await http
           .get(Uri.parse(
-              'http://$apiHost/remoco_app/api/get_alerts.php?days=$_horizon'))
+              '$apiRoot/get_alerts.php?days=$_horizon'))
           .timeout(const Duration(seconds: 20));
       final data = json.decode(res.body);
       if (!mounted) return;

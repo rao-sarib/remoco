@@ -26,7 +26,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _companyIdController = TextEditingController();
   final TextEditingController _companyPasswordController = TextEditingController();
 
-  final String _apiBaseUrl = 'http://$apiHost/remoco_app/api';
+  final String _apiBaseUrl = apiRoot;
 
   @override
   void initState() {

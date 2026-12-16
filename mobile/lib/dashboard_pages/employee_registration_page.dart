@@ -34,7 +34,7 @@ class _EmployeeRegistrationPageState extends State<EmployeeRegistrationPage> {
       _errorMessage = null;
     });
 
-    final url = Uri.parse('http://$apiHost/remoco_app/api/register_employee.php');
+    final url = Uri.parse('$apiRoot/register_employee.php');
 
     try {
       final response = await http.post(

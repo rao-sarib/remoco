@@ -398,11 +398,23 @@ flutter pub get
 cp lib/firebase_options.dart.example lib/firebase_options.dart
 cp android/app/google-services.example.json android/app/google-services.json
 
-# point the app at your API host (e.g. 10.0.2.2 for an Android emulator)
-#   edit lib/services/api_constants.dart
-
+# the API host defaults to 10.0.2.2 — the host machine as seen from an Android
+# emulator — so a local run needs no configuration
 flutter run
 ```
+
+The host and scheme are build-time settings rather than edits to a source file, so one
+checkout builds for the emulator and for a deployment:
+
+```bash
+# a release build against a real host, over HTTPS
+flutter build apk --dart-define=API_HOST=api.example.com --dart-define=API_SCHEME=https
+```
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `API_HOST` | `10.0.2.2` | the emulator's view of the host machine; use a LAN IP for a physical device, or a domain for a deployment |
+| `API_SCHEME` | `http` | **a release build must pass `https`** — cleartext is permitted only by the debug manifest, so a release APK cannot reach an `http://` host |
 
 The API needs its own config file (see below). Full detail is in
 [mobile/README.md](mobile/README.md).

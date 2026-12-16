@@ -3,7 +3,7 @@ import 'package:remoco_app/services/api_http.dart' as http;
 import 'package:remoco_app/services/api_constants.dart';
 
 class ApiService {
-  static const String baseUrl = "http://$apiHost/remoco_app/api/";
+  static const String baseUrl = "$apiRoot/";
 
   static Future<Map<String, dynamic>> post(String endpoint, Map<String, dynamic> body) async {
     try {
