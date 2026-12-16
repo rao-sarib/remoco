@@ -4,4 +4,12 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Debug builds talk to a development server over plain HTTP - the
+         emulator reaching the host machine at 10.0.2.2, or a device reaching a
+         LAN address. Android blocks cleartext by default, so it is allowed
+         here and only here: a release build has no such override and therefore
+         requires HTTPS. Build one with
+         --dart-define=API_SCHEME=https --dart-define=API_HOST=<host>. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

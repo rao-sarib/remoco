@@ -42,7 +42,7 @@ class _TasksPageState extends State<TasksPage> {
     });
     try {
       final res = await http
-          .get(Uri.parse('http://$apiHost/remoco_app/api/get_tasks.php'))
+          .get(Uri.parse('$apiRoot/get_tasks.php'))
           .timeout(const Duration(seconds: 20));
       final data = json.decode(res.body);
       if (!mounted) return;

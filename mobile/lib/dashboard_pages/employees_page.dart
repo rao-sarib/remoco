@@ -31,7 +31,7 @@ class _EmployeesPageState extends State<EmployeesPage> {
 
     try {
       final response = await http.post(
-        Uri.parse('http://$apiHost/remoco_app/api/get_employees.php'),
+        Uri.parse('$apiRoot/get_employees.php'),
         body: {'company_id': widget.companyId},
       );
 

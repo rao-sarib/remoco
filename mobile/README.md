@@ -51,9 +51,15 @@ cp android/app/google-services.example.json android/app/google-services.json
 
 **3. Point the app at your API**
 
-Edit [`lib/services/api_constants.dart`](lib/services/api_constants.dart) and set
-`apiHost` to where the PHP API is served (e.g. `10.0.2.2` for an Android emulator
-reaching a local server).
+The API host and scheme are build-time settings, read by
+[`lib/services/api_constants.dart`](lib/services/api_constants.dart) through
+`String.fromEnvironment`. Nothing needs editing for a local run: `API_HOST` defaults to
+`10.0.2.2`, the host machine as seen from an Android emulator.
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `API_HOST` | `10.0.2.2` | a LAN IP for a physical device, or a host or domain for a deployment |
+| `API_SCHEME` | `http` | **a release build must pass `https`** (see below) |
 
 The API itself lives in [`../public/api/`](../public/api); see the root
 [README](../README.md) for serving it.
@@ -62,7 +68,24 @@ The API itself lives in [`../public/api/`](../public/api); see the root
 
 ```bash
 flutter run
+
+# against a server on the LAN
+flutter run --dart-define=API_HOST=192.168.1.20
 ```
+
+**5. Release builds require HTTPS**
+
+`android:usesCleartextTraffic="true"` is declared only in
+[`android/app/src/debug/AndroidManifest.xml`](android/app/src/debug/AndroidManifest.xml),
+so plain HTTP works while developing and is unavailable to a release build. Pass both
+settings when building one:
+
+```bash
+flutter build apk --dart-define=API_HOST=api.example.com --dart-define=API_SCHEME=https
+```
+
+Leaving `API_SCHEME` at `http` in a release build produces an APK whose every request
+fails, because Android blocks the cleartext traffic.
 
 ## Project layout
 

@@ -36,7 +36,7 @@ class _TlAssignPageState extends State<TlAssignPage> {
 
     try {
       final res = await http.get(Uri.parse(
-          'http://$apiHost/remoco_app/api/get_task_details.php?task_id=${widget.taskId}&company_id=${widget.companyId}'
+          '$apiRoot/get_task_details.php?task_id=${widget.taskId}&company_id=${widget.companyId}'
       ));
       if (res.statusCode == 200) {
         setState(() {
@@ -94,7 +94,7 @@ class _TlAssignPageState extends State<TlAssignPage> {
       print('Sending assignTask POST data: $body');
 
       final res = await http.post(
-        Uri.parse('http://$apiHost/remoco_app/api/assign_task.php'),
+        Uri.parse('$apiRoot/assign_task.php'),
         body: body,
       );
 

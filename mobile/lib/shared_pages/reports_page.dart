@@ -41,7 +41,7 @@ class _ReportsPageState extends State<ReportsPage> {
     });
     try {
       final res = await http
-          .get(Uri.parse('http://$apiHost/remoco_app/api/get_reports.php'))
+          .get(Uri.parse('$apiRoot/get_reports.php'))
           .timeout(const Duration(seconds: 20));
       final data = json.decode(res.body);
       if (!mounted) return;

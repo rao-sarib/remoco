@@ -28,7 +28,7 @@ class _PmCreateTasksState extends State<PmCreateTasks> {
   bool _isSubmitting = false;
   List<Map<String, String>> _teamLeads = [];
 
-  String apiBaseUrl = "http://$apiHost/remoco_app/api";
+  String apiBaseUrl = apiRoot;
 
   @override
   void initState() {

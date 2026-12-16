@@ -51,7 +51,7 @@ class _TlChatsPageState extends State<TlChatsPage> {
 
   Future<void> fetchChats() async {
     final url = Uri.parse(
-        'http://$apiHost/remoco_app/api/get_tl_chats.php?tl_id=${widget.userId}');
+        '$apiRoot/get_tl_chats.php?tl_id=${widget.userId}');
     final response = await http.get(url);
     if (response.statusCode == 200) {
       try {
@@ -145,7 +145,7 @@ class _TlChatsPageState extends State<TlChatsPage> {
     final file = File(result.files.first.path!);
     final request = http.authMultipartRequest(
       'POST',
-      Uri.parse('http://$apiHost/remoco_app/api/file_upload.php'),
+      Uri.parse('$apiRoot/file_upload.php'),
     );
     request.fields['chat_id'] = currentChatId.toString();
     request.fields['uploaded_by'] = widget.userId.toString();
@@ -174,7 +174,7 @@ class _TlChatsPageState extends State<TlChatsPage> {
     if (currentChatId == null) return;
 
     final response = await http.get(Uri.parse(
-        'http://$apiHost/remoco_app/api/get_files.php?chat_id=$currentChatId'));
+        '$apiRoot/get_files.php?chat_id=$currentChatId'));
     if (response.statusCode == 200) {
       try {
         final data = json.decode(response.body);
@@ -187,7 +187,7 @@ class _TlChatsPageState extends State<TlChatsPage> {
             final uploaderId = file['uploaded_by'];
             if (uploaderId != null) {
               final nameResponse = await http.get(
-                Uri.parse('http://$apiHost/remoco_app/api/get_employee_name.php?employee_id=$uploaderId'),
+                Uri.parse('$apiRoot/get_employee_name.php?employee_id=$uploaderId'),
               );
               if (nameResponse.statusCode == 200) {
                 final nameData = json.decode(nameResponse.body);
@@ -223,7 +223,7 @@ class _TlChatsPageState extends State<TlChatsPage> {
     if (currentChatId == null) return;
 
     final response = await http.post(
-      Uri.parse('http://$apiHost/remoco_app/api/start_video_call.php'),
+      Uri.parse('$apiRoot/start_video_call.php'),
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
       body: {
         'chat_id': currentChatId.toString(),
